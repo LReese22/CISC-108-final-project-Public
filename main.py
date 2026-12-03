@@ -59,9 +59,19 @@ def index(state: State) -> Page:
 
 
 @route
-def calculate(state: State, first_number: float,
-              second_number: float, operation: str) -> Page:
+def calculate(state: State, first_number: str,
+              second_number: str, operation: str) -> Page:
     """Calculate the answer and save the calculation to history."""
+
+    try:
+        first_number = float(first_number)
+        second_number = float(second_number)
+    except ValueError:
+        return Page(state, [
+            Header("Invalid Input"),
+            "Please enter valid numbers in both boxes.",
+            Button("Try Again", "index")
+        ])
 
     if operation == "Add":
         state.total = first_number + second_number
@@ -74,7 +84,6 @@ def calculate(state: State, first_number: float,
 
     elif operation == "Divide":
         if second_number == 0:
-            state.title = operation
             return Page(state, [
                 Header("Error"),
                 "You cannot divide by zero!",
@@ -95,6 +104,7 @@ def calculate(state: State, first_number: float,
         return surprise(state)
     else:
         return index(state)
+
 
 @route
 def history(state: State) -> Page:
