@@ -141,32 +141,66 @@ def clear_history(state: State) -> Page:
 
 
 @route
-def complex_math(state: State) -> Page:
-    """Display the complex math calculator."""
+def complex_calculate(state: State, first_number: str,
+                      second_number: str, third_number: str,
+                      operation: str) -> Page:
+    """Calculate an operation using three numbers."""
 
-    return Page(state, [
-        Header("Complex Math Calculator"),
-        "Use three numbers to complete a calculation.",
+    try:
+        first_number = float(first_number)
+        second_number = float(second_number)
+        third_number = float(third_number)
+    except ValueError:
+        return Page(state, [
+            Header("Invalid Input"),
+            "Please enter valid numbers in all three boxes.",
+            Button("Try Again", "complex_math")
+        ])
 
-        "First number:",
-        TextBox("first_number", 0.0, "number"),
+    if operation == "Add":
+        state.total = first_number + second_number + third_number
 
-        "Second number:",
-        TextBox("second_number", 0.0, "number"),
+    elif operation == "Subtract":
+        state.total = first_number - second_number - third_number
 
-        "Third number:",
-        TextBox("third_number", 0.0, "number"),
+    elif operation == "Multiply":
+        state.total = first_number * second_number * third_number
 
-        "Choose an operation:",
-        SelectBox("operation",
-                  ["Add", "Subtract", "Multiply", "Divide"],
-                  "Add"),
+    elif operation == "Divide":
+        if second_number == 0 or third_number == 0:
+            return Page(state, [
+                Header("Error"),
+                "You cannot divide by zero!",
+                Button("Try Again", "complex_math")
+            ])
+        else:
+            state.total = first_number / second_number / third_number
 
-        Button("Calculate", "complex_calculate"),
-        
-        Link("Back to Calculator", "index"),
-        Link("View History", "history")
-    ])
+    state.title = "Complex " + operation
+    state.counter += 1
+
+    state.old.append(
+        History(
+            [first_number, second_number, third_number],
+            state.title,
+            state.total
+        )
+    )
+
+    if state.counter % 20 == 0:
+        return surprise(state)
+    else:
+        return Page(state, [
+            Header("Complex Math Result"),
+            "Operation: " + state.title,
+            "Numbers: " + str(first_number) + ", " +
+            str(second_number) + ", " + str(third_number),
+            "Answer: " + str(state.total),
+
+            Button("Calculate Again", "complex_math"),
+            Button("Back to Calculator", "index"),
+            Button("View History", "history")
+        ])
 
 
 @route
